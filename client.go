@@ -5,11 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	utils "github.com/DesolateYH/go-openai/internal"
 	"io"
 	"net/http"
 	"strings"
-
-	utils "github.com/DesolateYH/go-openai/internal"
 )
 
 // Client is OpenAI GPT-3 API client.
@@ -115,8 +114,6 @@ func (c *Client) sendRequest(req *http.Request, v Response) error {
 		return err
 	}
 
-	defer res.Body.Close()
-
 	if isFailureStatusCode(res) {
 		return c.handleErrorResp(res)
 	}
@@ -206,7 +203,7 @@ func decodeString(body io.Reader, output *string) error {
 // args[0] is model name, if API type is Azure, model name is required to get deployment name.
 func (c *Client) fullURL(suffix string, args ...any) string {
 	// /openai/deployments/{model}/chat/completions?api-version={api_version}
-	if c.config.APIType == APITypeAzure || c.config.APIType == APITypeAzureAD || c.config.APIType == APITypeProxy {
+	if c.config.APIType == APITypeAzure || c.config.APIType == APITypeAzureAD {
 		baseURL := c.config.BaseURL
 		baseURL = strings.TrimRight(baseURL, "/")
 		// if suffix is /models change to {endpoint}/openai/models?api-version=2022-12-01
